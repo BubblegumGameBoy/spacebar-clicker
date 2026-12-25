@@ -37,5 +37,5 @@ window.FieldNavigation=(()=>{
   document.addEventListener('contextmenu',e=>{if(world(e))stop(e);},true);document.addEventListener('click',e=>{if(performance.now()<suppressClick&&world(e))stop(e);},true);
   viewport().addEventListener('wheel',e=>{if(!live()||!world(e))return;stop(e);const p=ArmyView.point(e.clientX,e.clientY);ArmyView.viewAt(p.x,p.y,ArmyView.camera.scale*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY);},{capture:true,passive:false});window.addEventListener('blur',()=>{if(first?.sent)send('pointercancel',first.down,first.target);clear();});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(first?.sent)send('pointercancel',first.down,first.target);clear();}});
  }
- boot();return {get moving(){return !!(gesture||mouse);}};
+ boot();return {get moving(){return !!(gesture||mouse);},get dragging(){return !!(gesture?.one||mouse&&(viewport().scrollLeft!==mouse.left||viewport().scrollTop!==mouse.top));}};
 })();

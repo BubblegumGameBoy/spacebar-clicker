@@ -22,6 +22,10 @@
  function sendCart(S,id){const t=ensure(S),site=entry(S,id,false);if(!site||t.scene!=='territory'||t.activeId!==Number(id)||t.travel||site.cart.length+t.homeCart.length>CAPACITY)return false;const r=beginTravel(S,'home',id);if(!r)return false;r.manifest=site.cart.splice(0);return r;}
  function unload(S){const t=ensure(S),f=S.factory;if(!f||t.scene!=='home'||t.travel)return {unloaded:0,remaining:t.homeCart.length};if(!f.individualDrops)Supply.individualize(f);const cap=Skills.effects(S.harvestSkills).groundCapacity,room=Math.max(0,cap-f.drops.length),count=Math.min(room,t.homeCart.length);let p={...UNLOAD};for(const trial of [{x:230,y:500},{x:180,y:620},{x:360,y:670},{x:530,y:700}]){if(Math.hypot(trial.x-100,trial.y-340)<180)continue;if(f.nodes.some(n=>Math.hypot(n.x-trial.x,n.y-trial.y)<85))continue;if([...(S.camp?.blowers||[]),...(S.camp?.hoppers||[]),...(S.camp?.loaders||[])].some(n=>Math.hypot(n.x-trial.x,n.y-trial.y)<60))continue;p=trial;break;}t.unload=p;
   f.next=Math.max(f.next||1,...f.drops.map(d=>d.key+1),...f.nodes.map(n=>n.key+1));let unloaded=0;for(let i=0;i<count;i++){const d=t.homeCart[0],drop=Supply.drop(f,d.type,1,p.x+(i%4)*15,p.y+Math.floor(i/4)*14,null,cap);if(!drop)break;drop.physical=true;drop.territoryOrigin=d.uid;t.homeCart.shift();unloaded++;}return {unloaded,remaining:t.homeCart.length,point:p};}
+ // At home the wagon stands beside the house, so its cargo goes straight into storage.
+ function deliverCart(S){const t=ensure(S),f=S.factory;if(!f||t.scene!=='home'||t.travel)return {delivered:0,totals:{}};const totals={};for(const d of t.homeCart.splice(0)){f.inventory[d.type]=Math.min(1e9,(f.inventory[d.type]||0)+1);f.delivered=(f.delivered||0)+1;totals[d.type]=(totals[d.type]||0)+1;}return {delivered:Object.values(totals).reduce((a,b)=>a+b,0),totals};}
+ // Fill the wagon with whatever already lies around it, oldest first.
+ function loadAll(S,id){const t=entry(S,id,false);if(!t||ensure(S).scene!=='territory')return 0;let n=0;for(const from of ['stockpile','drops'])for(const d of t[from].slice()){if(t.cart.length>=CAPACITY)return n;if(transfer(S,id,d.key,from,'cart'))n++;}return n;}
  function dispatch(S,id,groupKey,position){const t=entry(S,id,false),g=E.groups(S).find(g=>g.key===Number(groupKey)&&g.active&&!g.pending&&E.bucket(g.id)==='production');if(!t||!g||!position)return false;for(const v of Object.values(ensure(S).sites))if(v.dispatch?.groupKey===g.key)v.dispatch=null;t.dispatch={groupKey:g.key,...point(position),cooldown:0};return true;}
  function recall(S,id){const t=entry(S,id,false);if(!t?.dispatch)return false;t.dispatch=null;return true;}
  function dispatched(S,id,index){if(!S.territories)return false;const group=E.groupFor(S,id,index);return !!group&&Object.values(S.territories.sites).some(t=>t.dispatch?.groupKey===group.key);}
@@ -31,5 +35,5 @@
   return events;
  }
  function transferBatch(S,id,keys,from,to,position){const out=[];for(const key of keys.slice(0,Skills.effects(S.harvestSkills).carryCapacity)){const d=transfer(S,id,key,from,to,position);if(d)out.push(d);}return out;}
- return {transferBatch,CAPACITY,STOCKPILE,CART,UNLOAD,fresh,migrate,ensure,resource,supplyDescription,entry,conquered,visit,beginTravel,harvest,transfer,sendCart,unload,dispatch,recall,dispatched,tick};
+ return {transferBatch,CAPACITY,STOCKPILE,CART,UNLOAD,fresh,migrate,ensure,resource,supplyDescription,entry,conquered,visit,beginTravel,harvest,transfer,sendCart,unload,deliverCart,loadAll,dispatch,recall,dispatched,tick};
 });

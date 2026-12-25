@@ -60,3 +60,7 @@ body.outpost-game .expedition-dialog{width:min(96vw,900px);max-width:900px;max-h
 .expedition-heat-sealed{margin:8px 0 0!important;padding:6px 9px;border-radius:7px;background:#5a2e1c;color:#ffd2a6!important;font-weight:700}
 .expedition-training-food{margin-top:10px;padding-top:10px;border-top:1px solid #79916b66}
 .expedition-training-food p{margin:0 0 8px;font-size:12px;line-height:1.6}
+
+.expedition-forge{margin-top:12px;padding:12px;border:1px solid #8b7442;border-radius:9px;background:#3a3421}
+.expedition-forge h3{margin:0 0 6px;font-size:15px}.expedition-forge h3 span{font-size:12px;color:#e5be71;margin-left:6px}
+.expedition-forge p{margin:0 0 9px;font-size:12px;line-height:1.7}.expedition-forge small{display:block;margin-top:6px;font-size:11px}

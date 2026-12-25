@@ -1,4 +1,4 @@
-Mythos Slayers II — PLAYTEST
+城攻めクリッカー — PLAYTEST
 
 A separate playtest; the original game remains at the repository root.
 Scores, analytics and ads are disabled. Local saves use sbr2_preview_outpost_ keys. The earlier forest prototype and its saves remain at forest/.

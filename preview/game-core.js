@@ -50,6 +50,7 @@
  function migrate(raw,ids=[],now=Date.now()){
   const r=raw&&typeof raw==='object'?raw:{},s=fresh(ids);
   s.territories=Territory?.migrate(r.territories)||null;
+  s.assistHits={enemy:Math.max(0,Math.floor(Number(r.assistHits?.enemy)||0)),gate:Math.max(0,Math.floor(Number(r.assistHits?.gate)||0))};
   s.invasion=Invasion?.migrate(r.invasion)||null;
   s.expedition=Expedition?.migrate(r.expedition)||null;
   s.tutorial=r.tutorial?.version===1?{version:1,started:r.tutorial.started===true,first10:r.tutorial.first10===true,stock30:r.tutorial.stock30===true,woodDelivered:integer(r.tutorial.woodDelivered,0,1e9),stoneDelivered:integer(r.tutorial.stoneDelivered,0,1e9),automaticWood:integer(r.tutorial.automaticWood,0,1e9),blownWood:integer(r.tutorial.blownWood,0,1e9),workerDelivered:r.tutorial.workerDelivered===true,visibleOptions:Object.fromEntries(['worker','blower','defence','upgrade'].map(k=>[k,r.tutorial.visibleOptions?.[k]===true]))}:null;

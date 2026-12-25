@@ -260,7 +260,7 @@
  }
  function release(state,parent){
   const split=def(parent.kind).split;if(!split)return [];const d=def(split.kind),out=[];
-  for(let i=0;i<split.count;i++){const child=makeEnemy(state,{kind:split.kind,lane:parent.lane,hp:split.hp||d.hp,speed:d.speed,armor:d.armor,r:d.r},{parent:parent.key,...(parent.holeId?{holeId:parent.holeId,entryX:parent.entryX}:{}),...(parent.invasion?{invasion:true,facing:parent.facing,invasionClock:parent.invasionClock}:{}),travel:Math.max(0,Math.min(lengthOf({kind:split.kind,lane:parent.lane,entryX:parent.entryX}),parent.travel-i*9))});
+  for(let i=0;i<split.count;i++){const child=makeEnemy(state,{kind:split.kind,lane:parent.lane,hp:Math.round((split.hp||d.hp)*(parent.might||1)),speed:d.speed,armor:d.armor,r:d.r},{parent:parent.key,...(parent.holeId?{holeId:parent.holeId,entryX:parent.entryX}:{}),...(parent.invasion?{invasion:true,facing:parent.facing,invasionClock:parent.invasionClock}:{}),travel:Math.max(0,Math.min(lengthOf({kind:split.kind,lane:parent.lane,entryX:parent.entryX}),parent.travel-i*9))});
    if(child.travel>=lengthOf(child)-EPS){child.travel=lengthOf(child);child.atGate=true;}if(parent.invasion){child.x=parent.x+(i%2?8:-8);child.y=parent.y+i*7;}else position(child);state.enemies.push(child);out.push(child);}
   return out;
  }
@@ -289,7 +289,7 @@
  // Shamans heal other living raiders within their radius at fixed times; a burrowed or dead shaman does nothing.
  function chant(state,time){
   for(const shaman of state.enemies){const heal=def(shaman.kind).heal;if(!heal||!shaman.alive)continue;
-   while(shaman.healAt<=time+EPS){for(const other of state.enemies)if(other!==shaman&&other.alive&&other.hp<other.maxHp&&!burrowed(other)&&Math.hypot(other.x-shaman.x,other.y-shaman.y)<=heal.radius+EPS){const before=other.hp,pack=def(other.kind).pack,cap=pack?Math.ceil(other.hp/pack.each-EPS)*pack.each:other.maxHp;other.hp=Math.min(other.maxHp,cap,other.hp+heal.amount);shaman.healed=(shaman.healed||0)+other.hp-before;}shaman.healAt+=heal.every;}}
+   while(shaman.healAt<=time+EPS){for(const other of state.enemies)if(other!==shaman&&other.alive&&other.hp<other.maxHp&&!burrowed(other)&&Math.hypot(other.x-shaman.x,other.y-shaman.y)<=heal.radius+EPS){const before=other.hp,pack=def(other.kind).pack,each=pack&&(other.packEach||pack.each),cap=pack?Math.ceil(other.hp/each-EPS)*each:other.maxHp;other.hp=Math.min(other.maxHp,cap,other.hp+heal.amount);shaman.healed=(shaman.healed||0)+other.hp-before;}shaman.healAt+=heal.every;}}
  }
  function settle(state,reason=null){
   // Freeze the battlefield on failure. Enemies still on the road did not breach the camp.
@@ -336,7 +336,7 @@
   const armor=pierce?0:enemy.armor||0;let shell=0,capped=0;
   if(d.carapace&&!pierce){const h=heading(enemy),fx=Number.isFinite(from?.x)?from.x-enemy.x:h.x,fy=Number.isFinite(from?.y)?from.y-enemy.y:h.y;if(fx*h.x+fy*h.y>0)shell=Math.min(d.carapace,Math.max(0,amount-armor));}
   let applied=Math.min(enemy.hp,Math.max(0,amount-armor-shell));
-  if(d.pack){const member=enemy.hp-(Math.ceil(enemy.hp/d.pack.each-EPS)-1)*d.pack.each;capped=Math.max(0,applied-member);applied=Math.min(applied,member);}
+  if(d.pack){const each=enemy.packEach||d.pack.each,member=enemy.hp-(Math.ceil(enemy.hp/each-EPS)-1)*each;capped=Math.max(0,applied-member);applied=Math.min(applied,member);}
   enemy.hp-=applied;
   const killed=enemy.hp<=EPS;
   const extra={...(shell?{shellBlocked:shell}:{}),...(capped?{packCapped:capped}:{})};

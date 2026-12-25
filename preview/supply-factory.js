@@ -38,6 +38,7 @@ window.SupplyFactory=(()=>{
  function workerStats(u,lv){return tr('per')+' · '+(outpostMode()?1:1+Math.floor(lv/5))+' / '+unitIv(u).toFixed(1)+'s';}
  const WORK_RANGE=64;
  function workerInRange(point,node){return !!point&&!!node&&Math.hypot(node.x-point.x,node.y-point.y)<=WORK_RANGE+(node.radius||(node.type==='food'?25:node.type==='stone'?19:16));}
+ function inReach(point,type){return state().nodes.some(n=>MaterialsCore.matchesSource(type,n.type)&&workerInRange(point,n));}
  function nearby(point,type){return state().nodes.filter(n=>MaterialsCore.matchesSource(type,n.type)&&(n.stock>0||type==='food')&&workerInRange(point,n)).sort((a,b)=>Math.hypot(a.x-point.x,a.y-point.y)-Math.hypot(b.x-point.x,b.y-point.y))[0];}
  const intersects=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
  const contains=(r,p)=>p.x>=r.left&&p.x<=r.right&&p.y>=r.top&&p.y<=r.bottom;
@@ -296,7 +297,7 @@ window.SupplyFactory=(()=>{
    if(kick&&!reduced){ctx.rotate(Math.sin(age*65)*kick*(hit.worker?.018:.055));ctx.scale(1+kick*.035,1-kick*.025);}
    ctx.globalAlpha=n.type==='food'?1:n.stock?1:.25;
    if(n.type==='food')drawFarm(ctx,s,n,z);else sprite(ctx,scenery,n.type==='stone'||n.type==='iron'?1:n.key%2?3:0,0,0,n.type==='wood'?100:54,z);if(n.type==='iron'){ctx.strokeStyle='#b9d4d9';ctx.lineWidth=3*z;ctx.beginPath();ctx.moveTo(-12*z,-9*z);ctx.lineTo(-4*z,-32*z);ctx.lineTo(7*z,-18*z);ctx.stroke();ctx.fillStyle='#bd8251';ctx.fillRect(1*z,-16*z,6*z,4*z);ctx.fillRect(-15*z,-8*z,5*z,3*z);}ctx.restore();if(n.type==='iron')pill(ctx,'鉄鉱脈',x,y+18*z,11);
-   if(outpostMode()&&n.stock>0&&(selected||hit&&!hit.worker)){
+   if(outpostMode()&&n.stock>0&&(selected||hit&&!hit.worker)&&!window.OutpostCamp?.placementChoice){
     const full=s.drops.length>=groundCapacity(),required=SupplyCore.workRequired(n.type),done=Math.max(0,Math.min(required-1,n.work||0)),power=HarvestSkillCore.effects(S.harvestSkills).manualPower;
     const labelY=y-(n.type==='wood'?100:n.type==='food'?72:54)*z-12;
     if(full){pill(ctx,local(['置き場が満杯 → 倉庫へ運ぶ','GROUND FULL → DRAG HOME','地面已满 → 运到仓库']),x,labelY,11);}

@@ -17,6 +17,12 @@
  const chapter=w=>CHAPTERS[Math.min(CHAPTERS.length-1,Math.max(0,Math.floor(((Number(w)||1)-1)/3)))];
  const GOAL='黄昏の王を倒し、街道を取り戻す';
  const PREMISE='黄昏の王が街への道を封鎖した。森の小屋から仲間を集め、10地域を解放しよう。';
+ /* From region 4 the defenders are hardier and hit harder, so a crew that stopped growing stalls. Regions 1-2 stay as they were. */
+ const MIGHT=Object.freeze([1,1,1.3,1.9,2.4,2.8,3.2,3.4,3.7,4.2]);
+ // How much harder each region's garrison bites, on top of MIGHT. A crew that is not enlarged or forged should feel it.
+ const MENACE=Object.freeze([1,1.2,1.25,1.6,1.6,1.5,1.6,1.4,1.1,1.4]);
+ const menace=wave=>MENACE[Math.min(MENACE.length-1,Math.max(0,Math.ceil((Number(wave)||1)/3)-1))];
+ const might=wave=>MIGHT[Math.min(MIGHT.length-1,Math.max(0,Math.ceil((Number(wave)||1)/3)-1))];
  function objective(conquered=[]){
   const secured=new Set(conquered);
   const regions=CHAPTERS.filter((_,i)=>secured.has((i+1)*3)).length;
@@ -32,5 +38,5 @@
  function stronghold(camp={}){const stage=camp.beacon?3:camp.gate?2:(camp.tools?.wood||camp.tools?.stone)?1:0;
   return {stage,name:['森の小屋','職人の拠点','街道の砦','灯火の城'][stage],next:['工具の工房を建てる','見張り門で砦へ','街への灯火で城へ','城を守り、遠征を進める'][stage],project:['woodTool','gate','beacon',null][stage]};
  }
- return {CHAPTERS,MAX_WAVE,GOAL,PREMISE,objective,chapter,compose,stronghold};
+ return {CHAPTERS,MAX_WAVE,MIGHT,might,MENACE,menace,GOAL,PREMISE,objective,chapter,compose,stronghold};
 });

@@ -19,3 +19,34 @@ body.territory-build #invasionBoard>.invasion-plans,body.territory-build #invasi
 .territory-map-archive section b{grid-column:1/-1;font-size:11px}
 .territory-map-archive button{font-size:11px}
 @media(max-width:600px){.territory-purpose{flex-basis:120px}.territory-archive{max-height:35dvh}}
+/* Narrow frames (phones and the article embed): the field takes all the height that is left under the header. */
+@media(max-width:980px){body.inventory-play.territory-build.invasion-game #field{flex:1 1 0;height:auto;min-height:min(480px,calc(100dvh - 45px))}}
+@media(max-width:680px){#quickbar .quick-slots button span{font-size:10px;white-space:normal;line-height:1.1}#quickbar .held-item small{font-size:11px}body.has-work-goal #quickbar .held-item{display:none}.territory-progress{font-size:11px}}
+/* A won battle is announced in the middle of the screen. */
+body.compact-play .rx-toast.is-victory{left:50%;right:auto;top:26%;width:min(420px,calc(100vw - 32px));padding:18px 20px;text-align:center;border-width:2px;border-radius:12px;transform:translate(-50%,-10px) scale(.96)}
+body.compact-play .rx-toast.is-victory.on{transform:translate(-50%,0)}
+body.compact-play .rx-toast.is-victory b{font:700 24px/1.4 system-ui}body.compact-play .rx-toast.is-victory span{font:700 14px/1.5 system-ui}
+/* Narrow frames: placement and selection cards sit over the tool bar, not over the field. */
+body.outpost-game #field>.is-docked{z-index:40}
+/* 加勢: the player's own blow. */
+.assist-hit{position:absolute;z-index:20;width:0;height:0;pointer-events:none}
+.assist-hit i{position:absolute;left:-26px;top:-26px;width:52px;height:52px;box-sizing:border-box;border:4px solid #ffe28a;border-radius:50%;animation:assistRing .38s ease-out forwards}
+.assist-hit b{position:absolute;left:0;top:-14px;transform:translate(-50%,-100%);font:800 24px/1 system-ui;color:#ffe36b;text-shadow:0 2px 0 #4a2310,0 0 5px #2a1208;white-space:nowrap;animation:assistNumber .6s ease-out forwards}
+@keyframes assistRing{from{transform:scale(.35);opacity:1}to{transform:scale(1.15);opacity:0}}
+@keyframes assistNumber{0%{margin-top:0;opacity:1}60%{opacity:1}100%{margin-top:-34px;opacity:0}}
+@media(prefers-reduced-motion:reduce){.assist-hit i,.assist-hit b{animation:none}}
+/* The guide keeps one height, so the field does not jump when a lesson changes. */
+#quickbar #onboardingGuide{min-height:62px;box-sizing:border-box}
+#assistCue{position:absolute;z-index:19;transform:translate(-50%,-100%);padding:6px 12px;border:2px solid #ffe28a;border-radius:16px;background:#3b2a16f2;color:#ffeeb8;font:800 14px/1.2 system-ui;white-space:nowrap;pointer-events:none;animation:assistCue .7s ease-in-out infinite alternate}
+#assistCue[hidden]{display:none}
+@keyframes assistCue{from{margin-top:0}to{margin-top:-7px}}
+@media(prefers-reduced-motion:reduce){#assistCue{animation:none}}
+/* The battlefield has no tool bar, so it uses the whole height. */
+body.cabin-play.territory-away:not(:has(#territoryControls:not([hidden]))) #battleViewport{top:0!important;bottom:0!important}
+/* Narrow header: the message has one line, the buttons share the next one. */
+@media(max-width:480px){#territoryHeader{flex-wrap:wrap;gap:3px 4px;padding:4px 0}#territoryHeader>div:first-child{flex:1 0 100%;display:flex;gap:10px;align-items:baseline;white-space:nowrap;overflow:hidden}#territoryHeader .territory-scene-name{overflow:hidden;text-overflow:ellipsis}#territoryHeader button{flex:1;min-width:0;min-height:40px;padding:4px 3px!important}}
+/* Keep the broken gate in sight under the message. */
+body.compact-play.territory-away .rx-toast.is-victory{top:11%}
+#territoryControls button:disabled{opacity:.45}
+#territoryControls{flex-wrap:nowrap}
+body.compact-play #backToBlog[hidden]{display:none!important}
